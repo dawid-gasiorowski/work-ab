@@ -10,4 +10,12 @@ Publikuj tylko na własny fork, po zgodzie uczestnika. Jeden PR do `jploskonka/w
 
 Uruchom środowisko z katalogu głównego: `docker compose up -d --build --wait`. OpenWiki działa pod `http://127.0.0.1:8787/mcp`; nie rejestruj go w Claude Code automatycznie.
 
+## OpenWiki (wiki warsztatu)
+
+Gdy uczestnik podłączy serwer MCP `openwiki`, masz dostęp do wiki `workshop` przez narzędzia `openwiki_search` i `openwiki_read`. To jedyne źródło reguł biznesowych opisanych w wiki. Nie odtwarzaj ich z historii Git, danych usług w `.docker` ani lokalnych kopii wiki.
+
+- `openwiki/week-policy.md`, sekcja `finance-week` („Finance week”): definicja tygodnia finansowego biura, z której korzysta REZ-101.
+
+Przed odpowiedzią na pytanie o reguły domenowe (np. granice tygodnia) wyszukaj je w wiki i w planie podaj stronę oraz sekcję źródła.
+
 Aby znaleźć definicję C#, uruchom z `repos/rezerwo-app` polecenie `docker compose -f ../../compose.yml exec -T dotnet csharp-definition PLIK WIERSZ KOLUMNA`. Podaj ścieżkę względem `repos/rezerwo-app`; numeruj od 1. Dopisz `metody`, aby wypisać metody z dokumentu definicji. To polecenie powłoki, nie wbudowane narzędzie LSP Claude Code.
