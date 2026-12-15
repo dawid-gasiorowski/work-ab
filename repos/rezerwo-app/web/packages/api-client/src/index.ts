@@ -49,7 +49,8 @@ type ApiRoom = { id: number | string; office_id?: number; officeId?: number; nam
 type ApiBooking = { id: number | string; room_id?: number; roomId?: number; title?: string; attendees_count?: number; attendeesCount?: number; starts_at_utc?: string; startsAtUtc?: string; ends_at_utc?: string; endsAtUtc?: string; status: "confirmed" | "cancelled" };
 
 function mapRoom(raw: ApiRoom): Room {
-  return { id: String(raw.id), name: raw.name, office: officeNames[raw.officeId ?? 0] ?? String(raw.office_id ?? raw.officeId ?? ""), capacity: raw.capacity, equipment: raw.equipment, hourlyRateMinor: raw.hourly_rate_minor ?? raw.hourlyRateMinor ?? 0 };
+  const officeId = raw.office_id ?? raw.officeId;
+  return { id: String(raw.id), name: raw.name, office: (officeId !== undefined ? officeNames[officeId] : undefined) ?? String(officeId ?? ""), capacity: raw.capacity, equipment: raw.equipment, hourlyRateMinor: raw.hourly_rate_minor ?? raw.hourlyRateMinor ?? 0 };
 }
 
 function mapBooking(raw: ApiBooking): Booking {
