@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Dapper;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Rezerwo.Api.Infrastructure;
 
@@ -167,6 +168,41 @@ public sealed class WeeklyRoomCountTests
         }
     }
 
+    [Test]
+    public async Task Rooms_list_returns_the_agreed_room_contract()
+    {
+        // Mirrors rezerwo-e2e/tests/api-rooms.spec.ts, so a contract change fails ./check.sh api.
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/rooms");
+
+        Assert.That(rooms, Is.Not.Empty);
+        foreach (var room in rooms!)
+        {
+            var keys = room.EnumerateObject().Select(p => p.Name).OrderBy(k => k, StringComparer.Ordinal);
+            Assert.That(
+                keys,
+                Is.EqualTo(
+                    new[]
+                    {
+                        "capacity",
+                        "equipment",
+                        "hourly_rate_minor",
+                        "id",
+                        "is_active",
+                        "name",
+                        "office_id",
+                        "weekly_booking_count",
+                    }
+                )
+            );
+            var count = room.GetProperty("weekly_booking_count");
+            Assert.That(count.ValueKind, Is.EqualTo(JsonValueKind.Number));
+            Assert.That(count.TryGetInt32(out var value) && value >= 0, Is.True);
+        }
+    }
+
     private static HttpClient CreateClient(ApiFactory app)
     {
         // CreateClient starts the host, which seeds the database with the default factory clock.
@@ -208,7 +244,7 @@ public sealed class WeeklyRoomCountTests
         int hours = 1
     )
     {
-        await using var c = app.Services.GetRequiredService<Db>().Open();
+        await using SqliteConnection c = app.Services.GetRequiredService<Db>().Open();
         await c.ExecuteAsync(
             "INSERT INTO bookings(room_id,organizer_id,cost_center_id,title,attendees_count,"
                 + "starts_at_utc,ends_at_utc,status,cost_minor,cancellation_fee_minor,"
