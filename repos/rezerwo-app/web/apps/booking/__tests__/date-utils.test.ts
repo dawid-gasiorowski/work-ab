@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { formatBookingRange, formatBookingTime, formatOfficeSlot, toOfficeDate } from "@rezerwo/date-utils";
+import { formatBookingRange, formatBookingTime, formatDate, formatOfficeSlot, toOfficeDate } from "@rezerwo/date-utils";
 describe("booking date utilities", () => {
+  it("formats the selected calendar date in long Polish form", () => { expect(formatDate("2026-12-17")).toBe("17 grudnia 2026"); });
   it("formats a booking time and range", () => {
     expect(formatBookingTime("2026-01-15T13:00:00.000Z")).toMatch(/13:00|14:00/);
     expect(formatBookingRange("2026-01-15T13:00:00.000Z", "2026-01-15T14:30:00.000Z")).toMatch(/13:00|14:00/);
