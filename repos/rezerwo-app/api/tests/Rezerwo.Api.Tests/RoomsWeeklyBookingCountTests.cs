@@ -161,6 +161,56 @@ public sealed class RoomsWeeklyBookingCountTests
         Assert.That(await client.GetStringAsync("/bookings?mine=true"), Does.Not.Contain(Field));
     }
 
+    [Test]
+    public async Task Rooms_list_returns_equipment_and_active_flag()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+
+        var rooms = (await client.GetFromJsonAsync<JsonElement[]>("/rooms?officeId=1"))!
+            .ToDictionary(r => r.GetProperty("id").GetInt32());
+
+        Assert.That(
+            rooms[1].GetProperty("equipment").EnumerateArray().Select(e => e.GetString()),
+            Is.EqualTo(new[] { "projektor", "wideokonferencja", "tablica" })
+        );
+        // A room stored with an empty equipment list is returned as null.
+        Assert.That(rooms[5].GetProperty("equipment").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(rooms.Values.All(r => r.GetProperty("is_active").GetBoolean()), Is.True);
+    }
+
+    [Test]
+    public async Task Availability_returns_only_bookings_overlapping_the_office_day_in_start_order()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+        // Warsaw day 2026-12-01: 2026-11-30T23:00Z .. 2026-12-01T23:00Z.
+        await ReplaceBookings(
+            app,
+            Booking(1, "2026-11-30T10:00:00Z", "2026-11-30T11:00:00Z"),
+            Booking(1, "2026-12-01T12:00:00Z", "2026-12-01T13:00:00Z"),
+            Booking(1, "2026-11-30T22:30:00Z", "2026-11-30T23:30:00Z"),
+            Booking(1, "2026-12-01T08:00:00Z", "2026-12-01T09:00:00Z"),
+            Booking(1, "2026-12-01T23:00:00Z", "2026-12-02T00:00:00Z")
+        );
+
+        var slots = await client.GetFromJsonAsync<JsonElement[]>(
+            "/rooms/1/availability?date=2026-12-01"
+        );
+
+        Assert.That(
+            slots!.Select(s => DateTime.Parse(s.GetProperty("startsAtUtc").GetString()!)),
+            Is.EqualTo(
+                new[]
+                {
+                    new DateTime(2026, 11, 30, 22, 30, 0),
+                    new DateTime(2026, 12, 1, 8, 0, 0),
+                    new DateTime(2026, 12, 1, 12, 0, 0),
+                }
+            )
+        );
+    }
+
     [TestCase("2026-03-23T04:59:59.9999999Z", 0)]
     [TestCase("2026-03-23T05:00:00Z", 1)]
     [TestCase("2026-03-23 05:00:00", 1)]
