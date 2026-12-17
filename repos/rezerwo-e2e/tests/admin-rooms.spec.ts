@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 test("pokazuje sale biura i przełącza miasta", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Przegląd biura");
+
   await expect(page.getByRole("heading", { name: "Sale biura" })).toBeVisible();
 
   const roomsTable = page.locator("section.card").filter({

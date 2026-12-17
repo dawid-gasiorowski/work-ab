@@ -42,7 +42,7 @@ export default function AdminPage() {
       </nav>
     </AppHeader>
     <main>
-      <section className="page-intro"><div><p className="eyebrow">Panel office managera</p><h1>Panel administracyjny</h1><p className="muted">Sale i rezerwacje biura {office === "Lizbona" ? "w Lizbonie" : "w Warszawie"}.</p></div></section>
+      <section className="page-intro"><div><p className="eyebrow">Panel office managera</p><h1>Przegląd biura</h1><p className="muted">Sale i rezerwacje biura {office === "Lizbona" ? "w Lizbonie" : "w Warszawie"}.</p></div></section>
       {error && <p className="alert" role="alert">{error}</p>}
       <div className="stats">
         <Stat label="Sale w biurze" value={officeRooms.length} hint="aktywne sale" />

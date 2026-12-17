@@ -14,6 +14,14 @@ const findRoomRow = (name: string) => screen.findByText(name).then(() => roomRow
 describe("admin page", () => {
   it("shows the two manager screens", () => { render(<AdminPage />); expect(screen.getByRole("heading", { name: "Sale biura" })).toBeInTheDocument(); expect(screen.getByRole("heading", { name: "Rezerwacje biura" })).toBeInTheDocument(); });
 
+  it("names the page header after what it shows", () => {
+    render(<AdminPage />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Przegląd biura");
+    expect(screen.queryByText("Panel administracyjny")).toBeNull();
+    expect(screen.getByText("Panel office managera")).toBeInTheDocument();
+    expect(screen.getByText("Sale i rezerwacje biura w Warszawie.")).toBeInTheDocument();
+  });
+
   it("adds the next booking as the last rooms column, in the office time zone", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-23T08:00:00Z"));
