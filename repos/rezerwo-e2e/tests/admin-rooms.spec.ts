@@ -13,6 +13,7 @@ test("pokazuje sale biura i przełącza miasta", async ({ page }) => {
     "Pojemność",
     "Stawka",
     "Wyposażenie",
+    "Najbliższa rezerwacja",
   ]);
   await expect(roomsTable.getByRole("row")).toHaveCount(6);
   for (const room of ["Wisła", "Odra", "Warta", "Narew", "Pilica"]) {

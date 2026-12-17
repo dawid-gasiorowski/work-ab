@@ -20,6 +20,11 @@ export const sampleOffices: Office[] = [
   { id: "lis", code: "LIS", name: "Lizbona", timeZone: "Europe/Lisbon" },
 ];
 
+/** Time zone of an office by its display name (the same offices in mock and API mode). */
+export function officeTimeZone(office: string): string | undefined {
+  return sampleOffices.find((item) => item.name === office)?.timeZone;
+}
+
 export const sampleBookings: Booking[] = [
   { id: "booking-wisla-1", roomId: "wisla", roomName: "Wisła", office: "Warszawa", startsAt: "2026-11-23T09:00:00Z", endsAt: "2026-11-23T10:00:00Z", title: "Planowanie sprintu", attendees: 6, status: "confirmed" },
   { id: "booking-tejo-1", roomId: "tejo", roomName: "Tejo", office: "Lizbona", startsAt: "2026-11-23T13:00:00Z", endsAt: "2026-11-23T14:30:00Z", title: "Spotkanie zespołu", attendees: 4, status: "confirmed" },
